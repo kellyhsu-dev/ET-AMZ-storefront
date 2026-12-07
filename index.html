@@ -131,6 +131,7 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
 @media(max-width:850px){.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.listing-buy{grid-column:2}}
 @media(max-width:580px){.listing-grid{grid-template-columns:1fr}.listing-buy{grid-column:auto}}
 .campus-variant-list{max-height:240px;overflow:auto}.campus-option[aria-pressed="true"]{font-weight:700;background:#d9e8f1}.campus-option:hover{background:#e0edf4}
+.featured-collection + .featured-collection{margin-top:32px}
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -152,6 +153,7 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
 <dialog id="modal"><div class="dialog-bar"><strong id="dialog-title"></strong><button type="button" id="close" aria-label="Close dialog"><span class="close-icon" aria-hidden="true"></span></button></div><div id="dialog-content"></div></dialog>
 <script src="brooklyn-colorways.js"></script>
 <script src="campus-colorways.js"></script>
+<script src="storefront-lineups.js"></script>
 <script>const pages = {
   home: { name: "Home" },
   teen: { name: "Teen", children: ["teen-backpacks", "lunch-kits", "luggage", "teen-hydration"] },
@@ -317,11 +319,32 @@ for (const [index, variant] of brooklynListingVariants.entries()) {
   pages[id] = { name: "The Brooklyn Backpack" };
   products.push({ id, name: "The Brooklyn Backpack · " + variant.name, category: id, audience: "Commute" });
 }
+const featuredCollections = Object.entries(storefrontLineups);
+for (const [key, group] of featuredCollections) {
+  const id = "product-" + key;
+  pages[id] = { name: group.title };
+  group.options.forEach((option, index) => {
+    products.push({ id: id + "-" + index, name: group.title + " · " + option.name, category: id, audience: "Commute", variantOnly: true });
+  });
+}
+function renderFeaturedCollections(parent) {
+  return featuredCollections.filter(([, group]) => group.parent === parent).map(([key, group]) =>
+    '<section class="featured-collection" aria-labelledby="lineup-' + key + '">' +
+    '<h2 id="lineup-' + key + '" class="brooklyn-banner">' + (key.startsWith("brooklyn-") ? "The Brooklyn" : group.title) + '</h2>' +
+    '<ul class="brooklyn-grid">' + group.options.map(({ name, src }, index) =>
+      '<li><a href="#product-' + key + '?color=' + index + '"><img src="' + src +
+      '" alt="' + group.title + ' in ' + name + '" loading="lazy" decoding="async"></a></li>'
+    ).join('') + '</ul></section>'
+  ).join('');
+}
 function renderListing(id, selectedIndex = 0) {
   const brooklyn = id.startsWith("brooklyn-");
   const name = pages[id].name;
-  const collection = name.slice(0, -9);
-  const options = brooklyn
+  const featured = storefrontLineups[id.slice("product-".length)];
+  const collection = featured ? (name.startsWith("The Brooklyn") ? "The Brooklyn" : name) : name.slice(0, -9);
+  const options = featured
+    ? featured.options.map((option, index) => ({ ...option, href: "#" + id + "?color=" + index, cartId: id + "-" + index }))
+    : brooklyn
     ? brooklynListingVariants.map((variant, index) => ({ ...variant, id: "brooklyn-" + (index + 1), href: "#brooklyn-" + (index + 1) }))
     : campusOptions(collection, id);
   const selected = brooklyn ? options.find(option => option.id === id) : options[selectedIndex] || options[0];
@@ -330,15 +353,18 @@ function renderListing(id, selectedIndex = 0) {
     ' colorway, option ' + (index + 1) + '"' + (option === selected ? ' aria-current="true"' : '') +
     '><img src="' + option.src + '" alt=""><span>' + option.name + '</span></a>'
   ).join('');
-  return '<div class="listing-breadcrumb"><a href="#backpacks">Backpacks</a> / <a href="#' +
-    (brooklyn ? 'commute">Commute' : 'campus">Campus') + '</a></div><div class="listing-grid">' +
+  const parent = featured?.parent || (brooklyn ? "commute" : "campus");
+  const section = parent === "totes" || parent === "duffels" ? "bags" : "backpacks";
+  const trail = parent === "hydration" ? "" : '<a href="#' + section + '">' + pages[section].name + '</a> / ';
+  return '<div class="listing-breadcrumb">' + trail + '<a href="#' + parent + '">' +
+    (parent === "travel-backpacks" ? "Travel" : pages[parent].name) + '</a></div><div class="listing-grid">' +
     '<div class="listing-image"><img src="' + selected.src + '" alt="' + name + ' in ' + selected.name + '"></div>' +
     '<section><a class="listing-brand" href="#home">Visit the Ecotech Store</a><h1>' + name + '</h1>' +
     '<div class="listing-colors"><h2>Color</h2><p>' + selected.name + '</p>' +
     '<div class="listing-swatches">' + swatches + '</div></div>' +
     '<div class="listing-details"><h2>Product details</h2><dl><dt>Brand</dt><dd>Ecotech</dd><dt>Collection</dt><dd>' +
     collection + '</dd><dt>Colorway</dt><dd>' + selected.name + '</dd></dl></div></section>' +
-    '<aside class="listing-buy"><h2>Purchase options</h2><p>Storefront mockup</p><button class="add" data-add="' + id +
+    '<aside class="listing-buy"><h2>Purchase options</h2><p>Storefront mockup</p><button class="add" data-add="' + (selected.cartId || id) +
     '">Add to demo cart</button></aside></div>';
 }
 function renderBrooklyn() {
@@ -370,7 +396,7 @@ function render() {
     const term = new URLSearchParams(route).get("search") || "";
     document.querySelector("#query").value = term;
     const words = term.toLowerCase().trim().split(/\s+/);
-    const matches = products.filter(item => words.every(word =>
+    const matches = products.filter(item => !item.variantOnly && words.every(word =>
       (item.name + " " + item.audience + " " + pages[item.category].name + " " + (pages[item.category].collection || "Commuter")).toLowerCase().includes(word)
     ));
     main.innerHTML = '<div class="page-head"><h1>Search results</h1><p>Results for “' + escapeHtml(term) + '”</p></div>' + productCards(matches);
@@ -379,8 +405,11 @@ function render() {
       spotlight("teen", "teen", "Backpacks, lunch kits, luggage, and hydration.") +
       spotlight("commuter", "commuter", "Everyday carry and travel essentials.") +
       '</div><section class="section"><h2>Shop by category</h2>' + tiles(topLevel.slice(1)) + '</section>';
-  } else if (current.startsWith("campus-") || current.startsWith("brooklyn-")) {
+  } else if (current.startsWith("campus-") || current.startsWith("brooklyn-") || current.startsWith("product-")) {
     main.innerHTML = renderListing(current, Number(new URLSearchParams(query).get("color")));
+  } else if (featuredCollections.some(([, group]) => group.parent === current)) {
+    main.innerHTML = '<div class="page-head"><a class="breadcrumb" href="#home">Store home</a><h1>' +
+      (current === "travel-backpacks" ? "Travel" : page.name) + '</h1></div>' + renderFeaturedCollections(current);
   } else {
     const subpages = page.children;
     const productCategory = current === "commute" ? "commuter-backpacks" : current;
