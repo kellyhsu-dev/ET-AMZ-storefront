@@ -132,7 +132,7 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
 @media(max-width:580px){.listing-grid{grid-template-columns:1fr}.listing-buy{grid-column:auto}}
 .campus-variant-list{max-height:240px;overflow:auto}.campus-option[aria-pressed="true"]{font-weight:700;background:#d9e8f1}.campus-option:hover{background:#e0edf4}
 .featured-collection + .featured-collection{margin-top:32px}
-.commute-collections{margin-top:24px}.commute-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.commute-collections{margin-top:32px;padding-top:24px;border-top:1px solid #bdcad2}.commute-collections h2{margin:0 0 16px;color:#163a54}.commute-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .home-layout{display:grid;gap:32px}.home-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .home-feature{display:grid;grid-template-columns:minmax(112px,.72fr) minmax(0,1.28fr);align-items:center;min-height:260px;padding:20px;border-radius:14px;overflow:hidden;background:#f4e9f3;color:#262140}
 .home-commute{background:#e6eef4;color:#163a54}.home-feature h2{margin-bottom:12px;font-size:clamp(1.55rem,3.3vw,3rem)}
@@ -401,7 +401,8 @@ function renderCampus() {
   ).join('');
 }
 function renderCommute() {
-  return renderBrooklyn() + '<section class="commute-collections" aria-label="Olivia and Oliver collections">' +
+  return renderBrooklyn() + '<section class="commute-collections" aria-labelledby="commute-more-title">' +
+    '<h2 id="commute-more-title">More Commute Collections</h2>' +
     collectionCards(["Olivia", "Oliver"], "commute-card-grid") + '</section>';
 }
 function renderHome() {
