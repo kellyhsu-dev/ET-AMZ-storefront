@@ -135,7 +135,7 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
 .commute-collections{margin-top:32px;padding-top:24px;border-top:1px solid #bdcad2}.commute-collections h2{margin:0 0 16px;color:#163a54}.commute-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .home-layout{display:grid;gap:32px}.home-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .home-feature{display:grid;grid-template-columns:minmax(112px,.72fr) minmax(0,1.28fr);align-items:center;min-height:260px;padding:20px;border-radius:14px;overflow:hidden;background:#f4e9f3;color:#262140}
-.home-commute{background:#e6eef4;color:#163a54}.home-feature h2{margin-bottom:12px;font-size:clamp(1.55rem,3.3vw,3rem)}
+.home-commute{background:#e6eef4;color:#163a54}.home-feature h2{margin-bottom:12px;font-size:clamp(1.35rem,2.7vw,2.65rem);overflow-wrap:anywhere}
 .home-feature-cta{display:inline-block;padding:8px 14px;border-radius:20px;background:white;font-weight:700;font-size:.92rem}
 .home-feature:hover .home-feature-cta{text-decoration:underline}.home-feature-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;align-items:end}
 .home-feature-photos img{height:clamp(115px,18vw,240px);object-fit:contain;mix-blend-mode:multiply}
@@ -407,8 +407,8 @@ function renderCommute() {
 }
 function renderHome() {
   const features = [
-    ["campus", "Campus", campusImages.Skye, campusImages.Jax],
-    ["commute", "Commute", brooklynVariants[0].src, brooklynVariants[1].src]
+    ["campus", "Campus Backpacks", campusImages.Skye, campusImages.Jax],
+    ["commute", "Commute Backpacks", brooklynVariants[0].src, brooklynVariants[1].src]
   ];
   const categories = [
     ["travel-backpacks", "Travel Backpacks", storefrontLineups.travel.options[1].src],
@@ -418,7 +418,7 @@ function renderHome() {
   ];
   return '<div class="home-layout"><h1 class="sr">Shop Ecotech</h1><div class="home-features">' +
     features.map(([id, name, first, second]) => '<a class="home-feature home-' + id + '" href="#' + id +
-      '"><div><h2>' + name + '</h2><span class="home-feature-cta">Shop ' + name +
+      '"><div><h2>' + name + '</h2><span class="home-feature-cta">Shop Backpacks' +
       '</span></div><div class="home-feature-photos"><img src="' + first + '" alt=""><img src="' + second + '" alt=""></div></a>').join('') +
     '</div><section aria-labelledby="home-category-title"><h2 id="home-category-title">Shop by category</h2><div class="home-category-grid">' +
     categories.map(([id, name, src]) => '<a class="home-category" href="#' + id + '"><img src="' + src +
