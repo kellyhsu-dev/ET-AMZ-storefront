@@ -132,6 +132,17 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
 @media(max-width:580px){.listing-grid{grid-template-columns:1fr}.listing-buy{grid-column:auto}}
 .campus-variant-list{max-height:240px;overflow:auto}.campus-option[aria-pressed="true"]{font-weight:700;background:#d9e8f1}.campus-option:hover{background:#e0edf4}
 .featured-collection + .featured-collection{margin-top:32px}
+.commute-collections{margin-top:24px}.commute-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-layout{display:grid;gap:32px}.home-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.home-feature{display:grid;grid-template-columns:minmax(112px,.72fr) minmax(0,1.28fr);align-items:center;min-height:260px;padding:20px;border-radius:14px;overflow:hidden;background:#f4e9f3;color:#262140}
+.home-commute{background:#e6eef4;color:#163a54}.home-feature h2{margin-bottom:12px;font-size:clamp(1.55rem,3.3vw,3rem)}
+.home-feature-cta{display:inline-block;padding:8px 14px;border-radius:20px;background:white;font-weight:700;font-size:.92rem}
+.home-feature:hover .home-feature-cta{text-decoration:underline}.home-feature-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;align-items:end}
+.home-feature-photos img{height:clamp(115px,18vw,240px);object-fit:contain;mix-blend-mode:multiply}
+.home-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-category{display:grid;gap:12px;padding:14px;border-radius:10px;background:#f4f6f7;text-align:center;color:#15304a;font-weight:700}
+.home-category:hover{text-decoration:underline}.home-category img{height:clamp(105px,14vw,180px);object-fit:contain;mix-blend-mode:multiply}
+@media(max-width:740px){.home-features{grid-template-columns:1fr}.home-feature{min-height:185px}.home-category-grid,.commute-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -375,16 +386,42 @@ function renderBrooklyn() {
     ).join('') + '</ul></section>';
 }
 
+function collectionCards(names, extraClass = "") {
+  return '<ul class="campus-collections ' + extraClass + '">' + names.map(name =>
+    '<li><a class="campus-card" href="#campus-' + name.toLowerCase() + '">' +
+    '<img src="' + campusImages[name] + '" alt="" decoding="async"><span>' + name + '</span></a>' +
+    '<button type="button" class="campus-quick" data-campus-quick="' + name + '" aria-label="Quick Look at ' + name + '">Quick Look</button></li>'
+  ).join('') + '</ul>';
+}
 function renderCampus() {
   return campusCollections.map(({ heading, names }, index) =>
     '<section class="campus-section" aria-labelledby="campus-' + index + '">' +
     '<h2 class="campus-banner" id="campus-' + index + '">' + heading + '</h2>' +
-    '<ul class="campus-collections">' + names.map(name =>
-      '<li><a class="campus-card" href="#campus-' + name.toLowerCase() + '">' +
-      '<img src="' + campusImages[name] + '" alt="" decoding="async"><span>' + name + '</span></a>' +
-      '<button type="button" class="campus-quick" data-campus-quick="' + name + '" aria-label="Quick Look at ' + name + '">Quick Look</button></li>'
-    ).join('') + '</ul></section>'
+    collectionCards(names) + '</section>'
   ).join('');
+}
+function renderCommute() {
+  return renderBrooklyn() + '<section class="commute-collections" aria-label="Olivia and Oliver collections">' +
+    collectionCards(["Olivia", "Oliver"], "commute-card-grid") + '</section>';
+}
+function renderHome() {
+  const features = [
+    ["campus", "Campus", campusImages.Skye, campusImages.Jax],
+    ["commute", "Commute", brooklynVariants[0].src, brooklynVariants[1].src]
+  ];
+  const categories = [
+    ["travel-backpacks", "Travel Backpacks", storefrontLineups.travel.options[1].src],
+    ["duffels", "Duffels", storefrontLineups.duffel.options[2].src],
+    ["totes", "Totes", storefrontLineups["canvas-tote"].options[0].src],
+    ["hydration", "Hydration", storefrontLineups["brooklyn-bottle"].options[0].src]
+  ];
+  return '<div class="home-layout"><h1 class="sr">Shop Ecotech</h1><div class="home-features">' +
+    features.map(([id, name, first, second]) => '<a class="home-feature home-' + id + '" href="#' + id +
+      '"><div><h2>' + name + '</h2><span class="home-feature-cta">Shop ' + name +
+      '</span></div><div class="home-feature-photos"><img src="' + first + '" alt=""><img src="' + second + '" alt=""></div></a>').join('') +
+    '</div><section aria-labelledby="home-category-title"><h2 id="home-category-title">Shop by category</h2><div class="home-category-grid">' +
+    categories.map(([id, name, src]) => '<a class="home-category" href="#' + id + '"><img src="' + src +
+      '" alt="" loading="lazy" decoding="async"><span>' + name + '</span></a>').join('') + '</div></section></div>';
 }
 
 function render() {
@@ -401,10 +438,7 @@ function render() {
     ));
     main.innerHTML = '<div class="page-head"><h1>Search results</h1><p>Results for “' + escapeHtml(term) + '”</p></div>' + productCards(matches);
   } else if (current === "home") {
-    main.innerHTML = '<div class="page-head"><h1>Shop Ecotech</h1></div><div class="collection-grid">' +
-      spotlight("teen", "teen", "Backpacks, lunch kits, luggage, and hydration.") +
-      spotlight("commuter", "commuter", "Everyday carry and travel essentials.") +
-      '</div><section class="section"><h2>Shop by category</h2>' + tiles(topLevel.slice(1)) + '</section>';
+    main.innerHTML = renderHome();
   } else if (current.startsWith("campus-") || current.startsWith("brooklyn-") || current.startsWith("product-")) {
     main.innerHTML = renderListing(current, Number(new URLSearchParams(query).get("color")));
   } else if (featuredCollections.some(([, group]) => group.parent === current)) {
@@ -416,7 +450,7 @@ function render() {
     const description = page.children && (current === "teen" || current === "commuter") ? (current === "teen" ? "Shop backpacks, lunch kits, luggage, and hydration." : "Shop unisex bags, travel essentials, and hydration.") : "";
     main.innerHTML = '<div class="page-head"><a class="breadcrumb" href="#home">Store home</a><h1>' + page.name + '</h1>' +
       (description ? '<p>' + description + '</p>' : '') + '</div>' +
-      (current === "commute" ? renderBrooklyn() : current === "campus" ? renderCampus() :
+      (current === "commute" ? renderCommute() : current === "campus" ? renderCampus() :
         subpages ? tiles(subpages, current === "teen" || current === "commuter" ? page.name : "") :
         productCards(products.filter(item => productCategory === "hydration" ? item.category.endsWith("-hydration") : item.category === productCategory)));
   }
