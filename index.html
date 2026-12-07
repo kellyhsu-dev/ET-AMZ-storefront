@@ -130,6 +130,7 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
 .listing-buy{border:1px solid #cbd6dc;border-radius:10px;padding:16px}.listing-buy p{font-size:14px;margin-bottom:14px}.listing-buy .add{width:100%;border-radius:8px;background:#153d5b;color:white}
 @media(max-width:850px){.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.listing-buy{grid-column:2}}
 @media(max-width:580px){.listing-grid{grid-template-columns:1fr}.listing-buy{grid-column:auto}}
+.campus-variant-list{max-height:240px;overflow:auto}.campus-option[aria-pressed="true"]{font-weight:700;background:#d9e8f1}.campus-option:hover{background:#e0edf4}
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -150,6 +151,7 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
 <footer><a href="#home">Ecotech Store</a><span>Storefront preview</span></footer>
 <dialog id="modal"><div class="dialog-bar"><strong id="dialog-title"></strong><button type="button" id="close" aria-label="Close dialog"><span class="close-icon" aria-hidden="true"></span></button></div><div id="dialog-content"></div></dialog>
 <script src="brooklyn-colorways.js"></script>
+<script src="campus-colorways.js"></script>
 <script>const pages = {
   home: { name: "Home" },
   teen: { name: "Teen", children: ["teen-backpacks", "lunch-kits", "luggage", "teen-hydration"] },
@@ -287,15 +289,24 @@ for (const name of Object.keys(campusVariants)) {
   pages[id] = { name: name + " Backpack" };
   products.push({ id, name: pages[id].name, category: id, audience: "Campus" });
 }
-function campusProduct(name, id, quick = false) {
-  const photo = '<img class="campus-product-photo" src="' + campusImages[name] + '" alt="' + name + ' backpack">';
-  const variant = campusVariants[name];
-  return '<div class="campus-product">' + photo + '<div class="campus-product-info">' +
-    (quick ? '<h2>' + name + ' Backpack</h2>' : '') +
-    '<details class="campus-variant"><summary>Color &amp; pattern <strong>' + variant + '</strong></summary>' +
-    '<button type="button" class="campus-option"><img src="' + campusImages[name] + '" alt=""><span>' + variant +
-    '</span><span aria-label="Selected">✓</span></button></details>' +
-    '<div class="campus-actions">' + (quick ? '<a class="detail" href="#' + id + '" data-campus-close>See all details</a>' : '') +
+function campusOptions(name, id) {
+  const cover = { name: campusVariants[name], src: campusImages[name], id, href: "#" + id };
+  return [cover, ...campusColorways[name.toLowerCase()].filter(option => option.src).map((option, index) => ({
+    ...option, id, href: "#" + id + "?color=" + (index + 1)
+  }))];
+}
+function campusProduct(name, id, selectedIndex = 0) {
+  const options = campusOptions(name, id);
+  const picked = options[selectedIndex];
+  const photo = '<img class="campus-product-photo" src="' + picked.src + '" alt="' + name + ' backpack in ' + picked.name + '">';
+  const choices = options.map((option, index) =>
+    '<button type="button" class="campus-option" data-quick-name="' + name + '" data-quick-index="' + index +
+    '" aria-pressed="' + (index === selectedIndex) + '"><img src="' + option.src + '" alt=""><span>' + option.name + '</span></button>'
+  ).join('');
+  return '<div class="campus-product">' + photo + '<div class="campus-product-info"><h2>' + name + ' Backpack</h2>' +
+    '<details class="campus-variant"><summary>Color &amp; pattern (' + options.length + ') <strong>' + picked.name + '</strong></summary>' +
+    '<div class="campus-variant-list">' + choices + '</div></details>' +
+    '<div class="campus-actions"><a class="detail" href="' + picked.href + '" data-campus-close>See all details</a>' +
     '<button class="add" data-add="' + id + '">Add to cart</button></div></div></div>';
 }
 
@@ -306,17 +317,17 @@ for (const [index, variant] of brooklynListingVariants.entries()) {
   pages[id] = { name: "The Brooklyn Backpack" };
   products.push({ id, name: "The Brooklyn Backpack · " + variant.name, category: id, audience: "Commute" });
 }
-function renderListing(id) {
+function renderListing(id, selectedIndex = 0) {
   const brooklyn = id.startsWith("brooklyn-");
   const name = pages[id].name;
   const collection = name.slice(0, -9);
   const options = brooklyn
-    ? brooklynListingVariants.map((variant, index) => ({ ...variant, id: "brooklyn-" + (index + 1) }))
-    : [{ name: campusVariants[collection], src: campusImages[collection], id }];
-  const selected = options.find(option => option.id === id);
+    ? brooklynListingVariants.map((variant, index) => ({ ...variant, id: "brooklyn-" + (index + 1), href: "#brooklyn-" + (index + 1) }))
+    : campusOptions(collection, id);
+  const selected = brooklyn ? options.find(option => option.id === id) : options[selectedIndex] || options[0];
   const swatches = options.map((option, index) =>
-    '<a class="listing-swatch" href="#' + option.id + '" aria-label="' + option.name +
-    ' colorway, option ' + (index + 1) + '"' + (option.id === id ? ' aria-current="true"' : '') +
+    '<a class="listing-swatch" href="' + option.href + '" aria-label="' + option.name +
+    ' colorway, option ' + (index + 1) + '"' + (option === selected ? ' aria-current="true"' : '') +
     '><img src="' + option.src + '" alt=""><span>' + option.name + '</span></a>'
   ).join('');
   return '<div class="listing-breadcrumb"><a href="#backpacks">Backpacks</a> / <a href="#' +
@@ -352,7 +363,8 @@ function renderCampus() {
 
 function render() {
   const route = location.hash.slice(1) || "home";
-  current = route.startsWith("search=") ? "search" : Object.hasOwn(pages, route) ? route : "home";
+  const [pageRoute, query] = route.split("?");
+  current = route.startsWith("search=") ? "search" : Object.hasOwn(pages, pageRoute) ? pageRoute : "home";
   const page = pages[current];
   if (current === "search") {
     const term = new URLSearchParams(route).get("search") || "";
@@ -368,7 +380,7 @@ function render() {
       spotlight("commuter", "commuter", "Everyday carry and travel essentials.") +
       '</div><section class="section"><h2>Shop by category</h2>' + tiles(topLevel.slice(1)) + '</section>';
   } else if (current.startsWith("campus-") || current.startsWith("brooklyn-")) {
-    main.innerHTML = renderListing(current);
+    main.innerHTML = renderListing(current, Number(new URLSearchParams(query).get("color")));
   } else {
     const subpages = page.children;
     const productCategory = current === "commute" ? "commuter-backpacks" : current;
@@ -426,15 +438,16 @@ document.addEventListener("click", event => {
   const quick = event.target.closest("[data-campus-quick]");
   if (quick) {
     const name = quick.dataset.campusQuick;
-    showDialog("campus", "Quick Look", campusProduct(name, "campus-" + name.toLowerCase(), true));
+    showDialog("campus", "Quick Look", campusProduct(name, "campus-" + name.toLowerCase()));
     return;
   }
   if (event.target.closest('[data-campus-close]')) modal.close();
   const option = event.target.closest(".campus-option");
   if (option) {
-    const picker = option.closest("details");
-    picker.open = false;
-    picker.querySelector("summary").focus();
+    const name = option.dataset.quickName;
+    showDialog("campus", "Quick Look", campusProduct(name, "campus-" + name.toLowerCase(), Number(option.dataset.quickIndex)));
+    dialogContent.querySelector(".campus-variant summary").focus();
+    return;
   }
   const target = event.target.closest("[data-detail], [data-add], [data-remove]");
   if (!target) return;
@@ -442,7 +455,7 @@ document.addEventListener("click", event => {
   if (detail) {
     const item = products.find(product => product.id === detail);
     if (item.id.startsWith("campus-")) {
-      showDialog("campus", "Quick Look", campusProduct(item.name.slice(0, -9), item.id, true));
+      showDialog("campus", "Quick Look", campusProduct(item.name.slice(0, -9), item.id));
       return;
     }
     showDialog("detail", item.name, art(item.image, item.name) + '<p>' + item.audience + '</p><button class="add" data-add="' + item.id + '">Add to cart</button>');
