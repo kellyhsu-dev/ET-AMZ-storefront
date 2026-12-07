@@ -118,22 +118,22 @@ footer{background:#232f3e;color:#fff}
   home: { name: "Home" },
   teen: { name: "Teen", children: ["teen-backpacks", "lunch-kits", "luggage", "teen-hydration"] },
   commuter: { name: "Commuter", children: ["commuter-backpacks", "travel-backpacks", "duffels", "totes", "commuter-hydration"] },
-  backpacks: { name: "Backpacks", children: ["campus", "commute"], image: "backpacks" },
+  backpacks: { name: "Backpacks", children: ["campus", "commute", "travel-backpacks"], image: "backpacks" },
   campus: { name: "Campus" },
   commute: { name: "Commute" },
-  bags: { name: "Bags", children: ["totes", "duffels"], image: "duffel" },
+  bags: { name: "Bags", children: ["duffels", "totes"], image: "duffel" },
   luggage: { name: "Luggage", collection: "Teen" },
-  hydration: { name: "Hydration", children: ["teen-hydration", "commuter-hydration"], image: "hydration" },
+  hydration: { name: "Hydration", image: "hydration" },
   "lunch-kits": { name: "Lunch Kits", collection: "Teen", image: "lunch" },
   "teen-backpacks": { name: "Teen Backpacks", short: "Teen", collection: "Teen", image: "teen" },
   "commuter-backpacks": { name: "Commuter Backpacks", short: "Commuter", image: "commuter" },
   "travel-backpacks": { name: "Travel Backpacks", short: "Travel", image: "travel" },
-  totes: { name: "Totes", image: "" },
-  duffels: { name: "Duffels", image: "duffel" },
+  totes: { name: "Tote", image: "" },
+  duffels: { name: "Duffel", image: "duffel" },
   "teen-hydration": { name: "Teen Hydration", short: "Teen", collection: "Teen", image: "hydration" },
   "commuter-hydration": { name: "Commuter Hydration", short: "Commuter", image: "hydration" }
 };
-const topLevel = ["home", "teen", "commuter", "backpacks", "bags", "luggage", "hydration", "lunch-kits"];
+const topLevel = ["home", "backpacks", "bags", "hydration"];
 const catalog = {
   "teen-backpacks": [["Cloud Print Backpack", "Girls’ Styles", "teen"], ["Teen Backpack", "Boys’ Styles"]],
   "lunch-kits": [["Striped Bento Lunch Kit", "Girls’ Styles", "lunch"], ["Teen Bento Lunch Kit", "Boys’ Styles"]],
@@ -181,7 +181,7 @@ function renderNav() {
   const mobileOptions = topLevel.map(id => {
     const page = pages[id];
     if (page.children) return '<optgroup label="' + page.name + '">' + page.children.map(child =>
-      '<option value="' + child + '">' + pages[child].name + '</option>').join('') + '</optgroup>';
+      '<option value="' + child + '">' + childLabel(id, child) + '</option>').join('') + '</optgroup>';
     return '<option value="' + id + '">' + page.name + '</option>';
   }).join('');
   nav.innerHTML = desktopItems + '<div class="desktop-item nav-more" hidden><button class="toggle" aria-expanded="false">More<span class="caret" aria-hidden="true"></span></button><div class="dropdown" hidden></div></div>' +
@@ -263,16 +263,16 @@ function render() {
     main.innerHTML = '<div class="page-head"><h1>Shop Ecotech</h1></div><div class="collection-grid">' +
       spotlight("teen", "teen", "Backpacks, lunch kits, luggage, and hydration.") +
       spotlight("commuter", "commuter", "Everyday carry and travel essentials.") +
-      '</div><section class="section"><h2>Shop by category</h2>' + tiles(topLevel.slice(3)) + '</section>';
+      '</div><section class="section"><h2>Shop by category</h2>' + tiles(topLevel.slice(1)) + '</section>';
   } else {
     const subpages = page.children;
     const productCategory = current === "commute" ? "commuter-backpacks" : current;
-    const description = page.children && current !== "backpacks" ? (current === "teen" ? "Shop backpacks, lunch kits, luggage, and hydration." : "Shop unisex bags, travel essentials, and hydration.") : "";
+    const description = page.children && (current === "teen" || current === "commuter") ? (current === "teen" ? "Shop backpacks, lunch kits, luggage, and hydration." : "Shop unisex bags, travel essentials, and hydration.") : "";
     main.innerHTML = '<div class="page-head"><a class="breadcrumb" href="#home">Store home</a><h1>' + page.name + '</h1>' +
       (description ? '<p>' + description + '</p>' : '') + '</div>' +
       (current === "campus" ? renderCampus() :
         subpages ? tiles(subpages, current === "teen" || current === "commuter" ? page.name : "") :
-        productCards(products.filter(item => item.category === productCategory)));
+        productCards(products.filter(item => productCategory === "hydration" ? item.category.endsWith("-hydration") : item.category === productCategory)));
   }
   renderNav();
   window.scrollTo(0, 0);
