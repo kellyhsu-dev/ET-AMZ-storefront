@@ -330,7 +330,7 @@ for (const [key, group] of featuredCollections) {
 function renderFeaturedCollections(parent) {
   return featuredCollections.filter(([, group]) => group.parent === parent).map(([key, group]) =>
     '<section class="featured-collection" aria-labelledby="lineup-' + key + '">' +
-    '<h2 id="lineup-' + key + '" class="brooklyn-banner">' + (key.startsWith("brooklyn-") ? "The Brooklyn" : group.title) + '</h2>' +
+    '<h2 id="lineup-' + key + '" class="brooklyn-banner">' + (group.title.startsWith("The Brooklyn") ? "The Brooklyn" : group.title) + '</h2>' +
     '<ul class="brooklyn-grid">' + group.options.map(({ name, src }, index) =>
       '<li><a href="#product-' + key + '?color=' + index + '"><img src="' + src +
       '" alt="' + group.title + ' in ' + name + '" loading="lazy" decoding="async"></a></li>'
