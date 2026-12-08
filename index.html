@@ -304,7 +304,7 @@ for (const name of Object.keys(campusVariants)) {
 }
 function campusOptions(name, id) {
   const cover = { name: campusVariants[name], src: campusImages[name], id, href: "#" + id };
-  const mergedGroups = { Olivia: ["Skye"], Maisie: ["Luna", "Stella"], Sawyer: ["Mason"] };
+  const mergedGroups = { Olivia: ["Luna"], Maisie: ["Skye", "Stella"], Sawyer: ["Mason"] };
   const ownColorways = campusColorways[name.toLowerCase()].filter(option => option.src);
   const reassigned = (mergedGroups[name] || []).flatMap(source =>
     campusColorways[source.toLowerCase()].map(option => ({
