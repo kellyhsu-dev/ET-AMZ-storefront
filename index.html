@@ -451,7 +451,10 @@ function render() {
     main.innerHTML = renderListing(current, Number(new URLSearchParams(query).get("color")));
   } else if (featuredCollections.some(([, group]) => group.parent === current)) {
     main.innerHTML = '<div class="page-head"><a class="breadcrumb" href="#home">Store home</a><h1>' +
-      (current === "travel-backpacks" ? "Travel" : page.name) + '</h1></div>' + renderFeaturedCollections(current);
+      (current === "travel-backpacks" ? "Travel" : page.name) + '</h1></div>' + renderFeaturedCollections(current) +
+      (current === "travel-backpacks" ?
+        '<section class="commute-collections" aria-labelledby="travel-more-title"><h2 id="travel-more-title">More Travel Collections</h2>' +
+        collectionCards(["Olivia", "Oliver", "Sawyer"], "commute-card-grid") + '</section>' : '');
   } else {
     const subpages = page.children;
     const productCategory = current === "commute" ? "commuter-backpacks" : current;
