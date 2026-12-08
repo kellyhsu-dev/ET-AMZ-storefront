@@ -359,8 +359,9 @@ for (const [key, group] of featuredCollections) {
 }
 function renderFeaturedCollections(parent) {
   return featuredCollections.filter(([, group]) => group.parent === parent).map(([key, group]) =>
-    '<section class="featured-collection" aria-labelledby="lineup-' + key + '">' +
-    '<h2 id="lineup-' + key + '" class="brooklyn-banner">' + (group.title.startsWith("The Brooklyn") ? "The Brooklyn" : group.title) + '</h2>' +
+    '<section class="featured-collection" aria-label="' + group.title + '">' +
+    (parent === "duffels" || parent === "hydration" ? "" :
+      '<h2 class="brooklyn-banner">' + group.title + '</h2>') +
     '<ul class="brooklyn-grid">' + group.options.map(({ name, src }, index) =>
       '<li><a href="#product-' + key + '?color=' + index + '"><img src="' + src +
       '" alt="' + group.title + ' in ' + name + '" loading="lazy" decoding="async"></a></li>'
@@ -392,8 +393,9 @@ function renderListing(id, selectedIndex = 0) {
     '<section><a class="listing-brand" href="#home">Visit the Ecotech Store</a><h1>' + name + '</h1>' +
     '<div class="listing-colors"><h2>Color</h2><p>' + selected.name + '</p>' +
     '<div class="listing-swatches">' + swatches + '</div></div>' +
-    '<div class="listing-details"><h2>Product details</h2><dl><dt>Brand</dt><dd>Ecotech</dd><dt>Collection</dt><dd>' +
-    collection + '</dd><dt>Colorway</dt><dd>' + selected.name + '</dd></dl></div></section>' +
+    '<div class="listing-details"><h2>Product details</h2><dl><dt>Brand</dt><dd>Ecotech</dd>' +
+    (featured && ["hydration", "totes", "duffels"].includes(parent) ? "" : '<dt>Collection</dt><dd>' + collection + '</dd>') +
+    '<dt>Colorway</dt><dd>' + selected.name + '</dd></dl></div></section>' +
     '<aside class="listing-buy"><h2>Purchase options</h2><p>Storefront mockup</p><button class="add" data-add="' + (selected.cartId || id) +
     '">Add to demo cart</button></aside></div>';
 }
