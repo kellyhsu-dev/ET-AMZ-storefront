@@ -139,10 +139,11 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
 .home-feature-cta{display:inline-block;padding:8px 14px;border-radius:20px;background:white;font-weight:700;font-size:.92rem}
 .home-feature:hover .home-feature-cta{text-decoration:underline}.home-feature-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;align-items:end}
 .home-feature-photos img{height:clamp(115px,18vw,240px);object-fit:contain;mix-blend-mode:multiply}
-.home-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-category-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .home-category{display:grid;gap:12px;padding:14px;border-radius:10px;background:#f4f6f7;text-align:center;color:#15304a;font-weight:700}
 .home-category:hover{text-decoration:underline}.home-category img{height:clamp(105px,14vw,180px);object-fit:contain;mix-blend-mode:multiply}
 @media(max-width:740px){.home-features{grid-template-columns:1fr}.home-feature{min-height:185px}.home-category-grid,.commute-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.home-category-space{height:clamp(105px,14vw,180px)}
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -168,11 +169,13 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
   home: { name: "Home" },
   teen: { name: "Teen", children: ["teen-backpacks", "lunch-kits", "luggage", "teen-hydration"] },
   commuter: { name: "Commuter", children: ["commuter-backpacks", "travel-backpacks", "duffels", "totes", "commuter-hydration"] },
-  backpacks: { name: "Backpacks", children: ["campus", "commute", "travel-backpacks"], image: "backpacks" },
+  backpacks: { name: "Backpacks", children: ["campus", "commute", "travel-backpacks", "outdoor"], image: "backpacks" },
   campus: { name: "Campus" },
   commute: { name: "Commute" },
   bags: { name: "Bags", children: ["duffels", "totes"], image: "duffel" },
-  luggage: { name: "Luggage", collection: "Teen" },
+  coolers: { name: "Coolers", empty: true },
+  luggage: { name: "Luggage", empty: true },
+  outdoor: { name: "Outdoor", empty: true },
   hydration: { name: "Hydration", image: "hydration" },
   "lunch-kits": { name: "Lunch Kits", collection: "Teen", image: "lunch" },
   "teen-backpacks": { name: "Teen Backpacks", short: "Teen", collection: "Teen", image: "teen" },
@@ -183,7 +186,7 @@ dialog.campus-modal{width:min(88vw,760px);max-width:none;border-radius:14px}
   "teen-hydration": { name: "Teen Hydration", short: "Teen", collection: "Teen", image: "hydration" },
   "commuter-hydration": { name: "Commuter Hydration", short: "Commuter", image: "hydration" }
 };
-const topLevel = ["home", "backpacks", "bags", "hydration"];
+const topLevel = ["home", "backpacks", "bags", "coolers", "hydration", "luggage"];
 const catalog = {
   "teen-backpacks": [["Cloud Print Backpack", "Girls’ Styles", "teen"], ["Teen Backpack", "Boys’ Styles"]],
   "lunch-kits": [["Striped Bento Lunch Kit", "Girls’ Styles", "lunch"], ["Teen Bento Lunch Kit", "Boys’ Styles"]],
@@ -441,19 +444,20 @@ function renderHome() {
     ["campus", "Campus Backpacks", campusImages.Skye, campusImages.Jax],
     ["commute", "Commute Backpacks", brooklynVariants[0].src, brooklynVariants[1].src]
   ];
-  const categories = [
-    ["travel-backpacks", "Travel Backpacks", storefrontLineups.travel.options[1].src],
-    ["duffels", "Duffels", storefrontLineups.duffel.options[2].src],
-    ["totes", "Totes", storefrontLineups["canvas-tote"].options[0].src],
-    ["hydration", "Hydration", storefrontLineups["brooklyn-bottle"].options[0].src]
-  ];
+  const categoryPhotos = {
+    backpacks: brooklynVariants[0].src,
+    bags: storefrontLineups.duffel.options[2].src,
+    hydration: storefrontLineups["brooklyn-bottle"].options[0].src
+  };
+  const categories = topLevel.slice(1);
   return '<div class="home-layout"><h1 class="sr">Shop Ecotech</h1><div class="home-features">' +
     features.map(([id, name, first, second]) => '<a class="home-feature home-' + id + '" href="#' + id +
       '"><div><h2>' + name + '</h2><span class="home-feature-cta">Shop Backpacks' +
       '</span></div><div class="home-feature-photos"><img src="' + first + '" alt=""><img src="' + second + '" alt=""></div></a>').join('') +
     '</div><section aria-labelledby="home-category-title"><h2 id="home-category-title">Shop by category</h2><div class="home-category-grid">' +
-    categories.map(([id, name, src]) => '<a class="home-category" href="#' + id + '"><img src="' + src +
-      '" alt="" loading="lazy" decoding="async"><span>' + name + '</span></a>').join('') + '</div></section></div>';
+    categories.map(id => '<a class="home-category" href="#' + id + '">' +
+      (categoryPhotos[id] ? '<img src="' + categoryPhotos[id] + '" alt="" loading="lazy" decoding="async">' : '<span class="home-category-space" aria-hidden="true"></span>') +
+      '<span>' + pages[id].name + '</span></a>').join('') + '</div></section></div>';
 }
 
 function render() {
@@ -465,7 +469,7 @@ function render() {
     const term = new URLSearchParams(route).get("search") || "";
     document.querySelector("#query").value = term;
     const words = term.toLowerCase().trim().split(/\s+/);
-    const matches = products.filter(item => !item.variantOnly && words.every(word =>
+    const matches = products.filter(item => !item.variantOnly && !pages[item.category].empty && words.every(word =>
       (item.name + " " + item.audience + " " + pages[item.category].name + " " + (pages[item.category].collection || "Commuter")).toLowerCase().includes(word)
     ));
     main.innerHTML = '<div class="page-head"><h1>Search results</h1><p>Results for “' + escapeHtml(term) + '”</p></div>' + productCards(matches);
@@ -485,7 +489,7 @@ function render() {
     const description = page.children && (current === "teen" || current === "commuter") ? (current === "teen" ? "Shop backpacks, lunch kits, luggage, and hydration." : "Shop unisex bags, travel essentials, and hydration.") : "";
     main.innerHTML = '<div class="page-head"><a class="breadcrumb" href="#home">Store home</a><h1>' + page.name + '</h1>' +
       (description ? '<p>' + description + '</p>' : '') + '</div>' +
-      (current === "commute" ? renderCommute() : current === "campus" ? renderCampus() :
+      (page.empty ? "" : current === "commute" ? renderCommute() : current === "campus" ? renderCampus() :
         subpages ? tiles(subpages, current === "teen" || current === "commuter" ? page.name : "") :
         productCards(products.filter(item => productCategory === "hydration" ? item.category.endsWith("-hydration") : item.category === productCategory)));
   }
